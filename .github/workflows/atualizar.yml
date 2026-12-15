@@ -1,0 +1,32 @@
+name: Atualizar dados do PIB
+
+on:
+  schedule:
+    # 09:00 de Brasília (12:00 UTC). Com dia do mês e dia da semana definidos,
+    # o cron dispara quando QUALQUER um bate: toda segunda-feira OU dias 8 a 15.
+    - cron: "0 12 8-15 * 1"
+  workflow_dispatch:   # permite rodar à mão
+
+permissions:
+  contents: write      # para gravar o dados_pib.json no repositório
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gerar dados
+        run: python gerar_dados.py
+
+      - name: Gravar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add dados_pib.json
+          git commit -m "Atualiza dados do PIB" || echo "Sem mudanças"
+          git push
